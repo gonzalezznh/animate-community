@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Animate Community</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Georgia', 'Times New Roman', serif}
+  body{background:#FAF7F2;color:#2B1A1E}
+  header{background:#6E1423;color:#F5E6C8;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;border-bottom:3px solid #C9A86A}
+  header h1{font-size:22px;letter-spacing:1px;font-weight:600} header p{font-size:12px;opacity:.85;font-family:'Segoe UI',sans-serif;letter-spacing:1.5px;text-transform:uppercase}
+  .logo{font-size:14px;font-family:'Segoe UI',sans-serif;border:1px solid #C9A86A;padding:8px 12px;border-radius:20px;color:#F5E6C8}
+  nav{display:flex;gap:10px;padding:14px;background:#FFFDFB;position:sticky;top:68px;z-index:99;border-bottom:1px solid #E8DDD0;overflow-x:auto}
+  nav button{border:1px solid #D8C6B0;background:#fff;padding:10px 18px;border-radius:30px;cursor:pointer;white-space:nowrap;font-weight:600;font-family:'Segoe UI',sans-serif;color:#6E1423}
+  nav button.active{background:#6E1423;color:#F5E6C8;border-color:#6E1423}
+  .container{max-width:1000px;margin:auto;padding:20px}
+  .card{background:#fff;border:1px solid #E8DDD0;border-radius:14px;padding:22px;margin-bottom:18px;box-shadow:0 4px 20px rgba(110,20,35,.06)}
+  .card h2{margin-bottom:10px;font-size:20px;color:#6E1423}
+  .card p{color:#5A4A4D;font-size:14px;line-height:1.6;font-family:'Segoe UI',sans-serif}
+  #map{height:380px;border-radius:12px;z-index:1;border:1px solid #E8DDD0}
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin:18px 0}
+  .stat{background:#fff;padding:18px;border-radius:14px;text-align:center;border:1px solid #E8DDD0;border-top:4px solid #C9A86A}
+  .stat b{font-size:26px;color:#6E1423;display:block;font-family:'Georgia',serif}
+  .stat span{font-size:11px;color:#8A7A7D;text-transform:uppercase;letter-spacing:1px;font-family:'Segoe UI',sans-serif}
+  input,textarea,select{width:100%;padding:13px;margin:8px 0;border:1px solid #D8C6B0;border-radius:10px;font-size:14px;font-family:'Segoe UI',sans-serif;background:#FFFDFB}
+  .btn{background:#6E1423;color:#F5E6C8;border:0;padding:14px;border-radius:10px;width:100%;font-weight:700;cursor:pointer;font-size:15px;font-family:'Segoe UI',sans-serif;letter-spacing:.5px}
+  .btn-green{background:#8A6D2B;color:#fff}
+  .btn-outline{background:#fff;color:#6E1423;border:1.5px solid #6E1423}
+  .badge{display:inline-block;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:700;font-family:'Segoe UI',sans-serif;letter-spacing:.5px}
+  .alta{background:#FBE8E8;color:#6E1423} .media{background:#FBF0D6;color:#7A5A00} .baja{background:#E8F3E8;color:#2E5A2E}
+  .reporte{border-left:4px solid #C9A86A;padding:14px;background:#FFFBF5;border-radius:10px;margin:12px 0;border:1px solid #E8DDD0}
+  .reporte img{width:100%;border-radius:10px;margin-top:10px;max-height:180px;object-fit:cover}
+  .progreso{display:flex;gap:6px;margin:12px 0}
+  .progreso div{flex:1;height:6px;border-radius:10px;background:#E8DDD0}
+  .progreso div.on{background:#C9A86A}
+  .hidden{display:none}
+  .programa{display:flex;gap:14px;align-items:center;background:#FAF7F2;padding:14px;border-radius:12px;margin:10px 0;border:1px solid #E8DDD0}
+  .programa span{font-size:26px}
+  .ia-box{background:#FAF7F2;border:1px solid #C9A86A;padding:16px;border-radius:12px;margin:12px 0;font-size:14px;font-family:'Segoe UI',sans-serif}
+  footer{text-align:center;padding:24px;color:#8A7A7D;font-size:12px;font-family:'Segoe UI',sans-serif;letter-spacing:1px;border-top:1px solid #E8DDD0}
+  @media(max-width:600px){.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div><h1>Animate Community</h1><p>Del reporte a la solución</p></div>
+  <div class="logo">📍 Tepotzotlán, MX</div>
+</header>
+
+<nav>
+  <button class="active" onclick="show('inicio',this)">🏠 Inicio / Mapa</button>
+  <button onclick="show('reportar',this)">📸 Reportar</button>
+  <button onclick="show('seguimiento',this)">🔔 Mis Reportes</button>
+  <button onclick="show('programas',this)">🤝 Programas</button>
+  <button onclick="show('institucion',this)">🏛️ Institución</button>
+</nav>
+
+<div class="container">
+  <div id="inicio">
+    <div class="stats">
+      <div class="stat"><b id="total">3</b><span>Reportes activos</span></div>
+      <div class="stat"><b>12</b><span>Vecinos participando</span></div>
+      <div class="stat"><b>1</b><span>Resuelto esta semana</span></div>
+    </div>
+    <div class="card">
+      <h2>🗺️ Mapa de tu comunidad</h2>
+      <p>Clasificación de puntos: 🔴Puntos rojos son urgentes, 🟡Amarillos medios y 🟢Verdes ya resueltos.</p><br>
+      <div id="map"></div>
+    </div>
+    <div class="card">
+      <h2>✨ ¿Cómo funciona?</h2>
+      <p><b>1.</b> Reportas con foto en 30 segundos<br><b>2.</b> La IA clasifica y lo manda a la institución correcta<br><b>3.</b> Ves el seguimiento en vivo<br><b>4.</b> La comunidad verifica si quedó bien</p>
+    </div>
+  </div>
+
+  <div id="reportar" class="hidden">
+    <div class="card">
+      <h2>📸 Reportar un problema</h2>
+      <p>Toma una foto y describe qué pasa. La IA hará el resto.</p>
+      <input type="file" id="foto" accept="image/*" onchange="previewFoto(event)">
+      <img id="preview" class="hidden" style="width:100%;border-radius:12px;margin-top:8px;max-height:200px;object-fit:cover">
+      <textarea id="desc" rows="3" placeholder="Ej: Hay una fuga en la calle Hidalgo, lleva 3 días..."></textarea>
+      <select id="categoriaManual">
+        <option value="">Deja que la IA lo clasifique (recomendado)</option>
+        <option>Servicios Públicos</option>
+        <option>Agua</option>
+        <option>Seguridad</option>
+        <option>Medio Ambiente</option>
+        <option>Educación</option>
+        <option>Salud</option>
+      </select>
+      <input id="ubicacion" placeholder="📍 Ubicación: Ej. Calle Hidalgo, Tepotzotlán">
+      <button class="btn" onclick="clasificarIA()">✨ Clasificar con IA</button>
+      <div id="resultadoIA" class="ia-box hidden">
+        <b>🤖 Resultado de la IA:</b>
+        <p id="textoIA"></p>
+        <button class="btn btn-green" onclick="enviarReporte()">✅ Enviar reporte a la institución</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="seguimiento" class="hidden">
+    <div class="card"><h2>🔔 Mis Reportes</h2><div id="listaReportes"></div></div>
+  </div>
+
+  <div id="programas" class="hidden">
+    <div class="card">
+      <h2>🤝 Programas y Actividades</h2>
+      <div class="programa"><span>🧹</span><div><b>Jornada de Limpieza Comunitaria</b><br><small>Sábado 10am - Parque Central • 45 vecinos confirmados</small></div></div>
+      <div class="programa"><span>💧</span><div><b>Programa de Reparación de Fugas</b><br><small>Apoyo del Organismo de Agua • Inscripción abierta</small></div></div>
+      <div class="programa"><span>💡</span><div><b>Alumbrado Seguro</b><br><small>Cambio de luminarias en Calle Hidalgo</small></div></div>
+      <div class="programa"><span>📚</span><div><b>Clases de Regularización</b><br><small>Lunes a Viernes 4pm - Biblioteca Municipal</small></div></div>
+      <button class="btn btn-outline" onclick="alert('¡Te uniste a la actividad! Nos vemos ahí 🙌')">Unirme a una actividad</button>
+    </div>
+  </div>
+
+  <div id="institucion" class="hidden">
+    <div class="card"><h2>🏛️ Panel de Institución</h2><p>Aquí la institución ve los reportes priorizados por la IA.</p><div id="listaInstitucion"></div></div>
+  </div>
+</div>
+
+<footer>ANIMATE COMMUNITY • TEPOTZOTLÁN • DEL REPORTE A LA SOLUCIÓN</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  const firebaseConfig = {
+    apiKey: "AIzaSyCDvO7goELDKljyBaiyK3hMw6cvHmearX8",
+    authDomain: "animate-community.firebaseapp.com",
+    projectId: "animate-community",
+    storageBucket: "animate-community.firebasestorage.app",
+    messagingSenderId: "3623288528",
+    appId: "1:3623288528:web:70a1c92a36d69f8229e8d5",
+    measurementId: "G-JQH1C9MDZP"
+  };
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  window.guardarEnFirebase = async function(reporte){
+    try{ await addDoc(collection(db, "reportes"), reporte); console.log("Guardado en Firebase ✅"); }
+    catch(e){ console.log("Error Firebase", e); }
+  };
+  onSnapshot(collection(db, "reportes"), (snapshot)=>{
+    let datos = [];
+    snapshot.forEach(doc => datos.push(doc.data()));
+    console.log("Llegaron de Firebase:", datos);
+    if(window.actualizarDesdeFirebase) window.actualizarDesdeFirebase(datos);
+  });
+</script>
+
+<script>
+const GEMINI_API_KEY = "AQ.Ab8RN6LWhKTrzibztp5F8kU-mIthxImV3hV4HtB6vnvREEHJvQ";
+let reportes = [
+  {id:1, titulo:"Fuga de agua en Calle Hidalgo", desc:"Lleva 3 días, afecta a una escuela", cat:"Agua", urgencia:"ALTA", estado:"En atención", confirmados:8, lat:19.714, lng:-99.222},
+  {id:2, titulo:"Bache grande frente al mercado", desc:"Ya poncharon 2 llantas", cat:"Servicios Públicos", urgencia:"MEDIA", estado:"Recibido", confirmados:5, lat:19.716, lng:-99.224},
+  {id:3, titulo:"Alumbrado fundido en parque", desc:"Está muy oscuro en la noche", cat:"Servicios Públicos", urgencia:"MEDIA", estado:"Recibido", confirmados:3, lat:19.712, lng:-99.220},
+];
+window.reportesGlobal = reportes;
+let ultimoIA = null;
+let fotoBase64 = "";
+function show(id, btn){
+  document.querySelectorAll('.container > div').forEach(d=>d.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(id==='inicio'){ setTimeout(()=>map.invalidateSize(),100); }
+  render();
+}
+let map = L.map('map').setView([19.714, -99.222], 15);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles &copy; Esri', maxZoom: 19 }).addTo(map);
+let markers = [];
+function dibujarMapa(){
+  markers.forEach(m=>map.removeLayer(m)); markers=[];
+  reportes.forEach(r=>{
+    let color = r.urgencia==='ALTA' ? 'red' : r.urgencia==='MEDIA' ? 'orange' : 'green';
+    let m = L.circleMarker([r.lat, r.lng], {color:color, fillColor:color, fillOpacity:0.8, radius:12}).addTo(map);
+    m.bindPopup(`<b>${r.titulo}</b><br>${r.cat} • Urgencia ${r.urgencia}<br>Estado: ${r.estado}<br>👥 ${r.confirmados} vecinos lo confirman`);
+    markers.push(m);
+  });
+}
+function previewFoto(e){
+  let file = e.target.files[0];
+  if(file){
+    let url = URL.createObjectURL(file);
+    let img = document.getElementById('preview');
+    img.src=url; img.classList.remove('hidden');
+    let reader = new FileReader();
+    reader.onload = function(ev){ fotoBase64 = ev.target.result.split(',')[1]; };
+    reader.readAsDataURL(file);
+  }
+}
+async function clasificarIA(){
+  let texto = document.getElementById('desc').value;
+  if(!texto){ alert('Escribe primero qué está pasando'); return; }
+  document.getElementById('resultadoIA').classList.remove('hidden');
+  document.getElementById('textoIA').innerHTML = "🤖 Gemini está analizando... espera 3 segundos...";
+  if(!GEMINI_API_KEY || GEMINI_API_KEY.includes("AQ.Ab8RN6LWhKTrzibztp5F8kU-mIthxImV3hV4HtB6vnvREEHJvQ")){ clasificarSimulada(texto); return; }
+  try {
+    let parts = [{ text: `Eres el clasificador de Animate Community en México. Analiza este reporte. Texto: "${texto}" Responde SOLO en este formato JSON: {"categoria": "Agua / Servicios Públicos / Seguridad / Medio Ambiente / Educación / Salud", "urgencia": "ALTA / MEDIA / BAJA", "institucion": "Organismo de Agua / Obras Públicas / Seguridad Pública / Servicios Públicos / Servicios de Limpia", "resumen": "resumen en 1 línea"}` }];
+    if(fotoBase64){ parts.push({ inline_data: { mime_type: "image/jpeg", data: fotoBase64 } }); }
+    let respuesta = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ contents: [{ parts: parts }] })
+    });
+    let datos = await respuesta.json();
+    let textoIA = datos.candidates[0].content.parts[0].text;
+    textoIA = textoIA.replace(/```json|```/g, "").trim();
+    let resultado = JSON.parse(textoIA);
+    ultimoIA = { cat: resultado.categoria, inst: resultado.institucion, urg: resultado.urgencia };
+    document.getElementById('textoIA').innerHTML = `${resultado.categoria}</b><br>Urgencia: <b>${resultado.urgencia}</b><br>Se enviará a: <b>${resultado.institucion}</b><br>Resumen: ${resultado.resumen}`;
+  } catch(error){ console.log(error); clasificarSimulada(texto); }
+}
+function clasificarSimulada(texto){
+  texto = texto.toLowerCase();
+  let cat="Servicios Públicos", inst="Obras Públicas", urg="MEDIA";
+  if(texto.includes('fuga')||texto.includes('agua')){ cat="Agua"; inst="Organismo de Agua"; urg="ALTA"; }
+  if(texto.includes('bache')){ cat="Servicios Públicos"; inst="Obras Públicas"; urg="MEDIA"; }
+  if(texto.includes('luz')||texto.includes('alumbrado')){ cat="Servicios Públicos"; inst="Servicios Públicos"; urg="MEDIA"; }
+  if(texto.includes('insegur')||texto.includes('robo')){ cat="Seguridad"; inst="Seguridad Pública"; urg="ALTA"; }
+  if(texto.includes('basura')){ cat="Medio Ambiente"; inst="Servicios de Limpia"; urg="MEDIA"; }
+  ultimoIA = {cat, inst, urg};
+  document.getElementById('textoIA').innerHTML = `Categoría: <b>${cat}</b><br>Urgencia: <b>${urg}</b><br>Se enviará a: <b>${inst}</b><br>✅ Modo respaldo - `;
+}
+function enviarReporte(){
+  if(!ultimoIA) ultimoIA = {cat:"Servicios Públicos", inst:"Obras Públicas", urg:"MEDIA"};
+  let desc = document.getElementById('desc').value;
+  let nuevo = { id: Date.now(), titulo: desc.slice(0,45), desc: desc, cat: ultimoIA.cat, urgencia: ultimoIA.urg, estado:"Recibido", confirmados:1, lat: 19.714 + (Math.random()-0.5)*0.008, lng: -99.222 + (Math.random()-0.5)*0.008, foto: '' };
+  if(window.guardarEnFirebase) window.guardarEnFirebase(nuevo);
+  document.getElementById('total').innerText = reportes.length;
+  alert('✅ Reporte enviado a ' + ultimoIA.inst + '. Ya puedes verlo en Seguimiento y en el Mapa.');
+  document.getElementById('desc').value='';
+  document.getElementById('resultadoIA').classList.add('hidden');
+  document.getElementById('preview').classList.add('hidden');
+  dibujarMapa(); render();
+  show('seguimiento', document.querySelectorAll('nav button')[2]);
+}
+function render(){
+  let html = reportes.map(r=>{
+    let progreso = r.estado==='Recibido' ? 1 : r.estado==='En atención' ? 2 : 3;
+    return `<div class="reporte"><b>${r.titulo}</b> <span class="badge ${r.urgencia==='ALTA'?'alta':r.urgencia==='MEDIA'?'media':'baja'}">${r.urgencia}</span><p>${r.desc} • ${r.cat} • 👥 ${r.confirmados} confirman</p><div class="progreso"><div class="${progreso>=1?'on':''}"></div><div class="${progreso>=2?'on':''}"></div><div class="${progreso>=3?'on':''}"></div></div><small>Estado actual: <b>${r.estado}</b></small>${r.foto && !r.foto.includes('blob:') ? `<img src="${r.foto}" onerror="this.style.display='none'">` : ''}<br><button class="btn btn-outline" style="margin-top:8px" onclick="avanzar(${r.id})">Avanzar estado (demo institución)</button></div>`;
+  }).join('');
+  document.getElementById('listaReportes').innerHTML = html;
+  let html2 = reportes.map(r=>`<div class="reporte"><b>${r.titulo}</b> - Prioridad ${r.urgencia}<br><small>${r.cat} • ${r.confirmados} vecinos confirman • Estado: ${r.estado}</small></div>`).join('');
+  document.getElementById('listaInstitucion').innerHTML = html2;
+}
+function avanzar(id){
+  let r = reportes.find(x=>x.id===id);
+  if(r.estado==='Recibido') r.estado='En atención';
+  else if(r.estado==='En atención') r.estado='Resuelto';
+  else r.estado='Recibido';
+  render(); dibujarMapa();
+}
+window.actualizarDesdeFirebase = function(datos){
+  datos.forEach(d => {
+    if(!reportes.find(r => r.id === d.id)){
+      reportes.unshift(d);
+    }
+  });
+  document.getElementById('total').innerText = reportes.length;
+  dibujarMapa();
+  render();
+};
+window.actualizarUI = function(){ document.getElementById('total').innerText = reportes.length; dibujarMapa(); render(); };
+dibujarMapa(); render();
+</script>
+</body>
+</html>
